@@ -1,0 +1,124 @@
+{
+  "info": {
+    "_postman_id": "d0c3d5ab-6e8b-4a2d-b349-5900c73f0190",
+    "name": "MediSlot API (Thunder Client import)",
+    "description": "Import this Postman v2.1 collection in Thunder Client. Requests are grouped in the recommended test order.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health and Doctors",
+      "item": [
+        {
+          "name": "Health check",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/health" }
+        },
+        {
+          "name": "List doctors (X-Cache MISS or HIT)",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/doctors" }
+        },
+        {
+          "name": "Toggle doctor availability (doctor token)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{doctor_token}}" }],
+            "url": "{{base_url}}/doctors/{{doctor_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register patient",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Practice Patient\",\n  \"email\": \"patient@example.com\",\n  \"password\": \"PracticePass123\",\n  \"phone\": \"9876543210\",\n  \"role\": \"doctor\"\n}" },
+            "url": "{{base_url}}/auth/register"
+          }
+        },
+        {
+          "name": "Login patient",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"patient@example.com\",\n  \"password\": \"PracticePass123\"\n}" },
+            "url": "{{base_url}}/auth/login"
+          }
+        },
+        {
+          "name": "Login seeded doctor",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{doctor_email}}\",\n  \"password\": \"{{doctor_password}}\"\n}" },
+            "url": "{{base_url}}/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Appointments",
+      "item": [
+        {
+          "name": "Book appointment (expected 201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{patient_token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"doctorId\": \"{{doctor_id}}\",\n  \"date\": \"{{booking_date}}\",\n  \"timeSlot\": \"09:00\",\n  \"visitType\": \"video\",\n  \"fee\": 1\n}" },
+            "url": "{{base_url}}/appointments"
+          }
+        },
+        {
+          "name": "Book same slot again (expected 409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{patient_token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"doctorId\": \"{{doctor_id}}\",\n  \"date\": \"{{booking_date}}\",\n  \"timeSlot\": \"09:00\",\n  \"visitType\": \"video\"\n}" },
+            "url": "{{base_url}}/appointments"
+          }
+        },
+        {
+          "name": "My appointments",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patient_token}}" }],
+            "url": "{{base_url}}/appointments/my"
+          }
+        },
+        {
+          "name": "Cancel appointment (owner, booked only)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patient_token}}" }],
+            "url": "{{base_url}}/appointments/{{appointment_id}}/cancel"
+          }
+        },
+        {
+          "name": "Advance appointment status (doctor)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{doctor_token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"checked-in\"\n}" },
+            "url": "{{base_url}}/appointments/{{appointment_id}}/status"
+          }
+        },
+        {
+          "name": "Unknown route (expected 404)",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/does-not-exist" }
+        }
+      ]
+    }
+  ]
+}

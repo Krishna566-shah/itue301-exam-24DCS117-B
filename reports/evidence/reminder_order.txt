@@ -1,0 +1,2 @@
+[POST] [/api/v1/appointments] [201] [23 ms]
+[REMINDER] done 2026-12-08T08:17:11.800Z MS17967178297758393 (Dr. Asha Mehta, 2026-12-10 12:00)
